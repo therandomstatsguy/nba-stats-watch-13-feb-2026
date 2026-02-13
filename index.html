@@ -89,6 +89,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg0);color:var(--
 .pc.rt .psr{margin-left:0;margin-right:auto}
 .psr-val{font-size:11px;font-weight:700;display:inline}
 .psr-odds{font-size:8px;color:var(--t3);white-space:nowrap}
+.pc.rt .psr-odds{text-align:right}
 
 /* Player Detail */
 .pd{background:var(--bg1);border:1px solid var(--brd);border-radius:8px;padding:12px;grid-column:1/-1;margin:4px 0 8px}
@@ -413,7 +414,8 @@ function renderTopMarkets(g){
             else if(calcDir==='over')hit=v>it.line;
             else if(calcDir==='under')hit=v<it.line;
             else hit=v>=it.line;
-            h+=`<tr><td>${gm.ds}</td><td>${gm.o}</td><td>${gm.ha}</td><td class="${hit?'gl-grn':'gl-red'}" style="font-weight:700">${v}</td></tr>`;
+            const tmDt=gm.ds+(gm.sn?'/'+gm.sn.slice(-2):'');
+            h+=`<tr><td>${tmDt}</td><td>${gm.o}</td><td>${gm.ha}</td><td class="${hit?'gl-grn':'gl-red'}" style="font-weight:700">${v}</td></tr>`;
           }
           h+=`</tbody></table></div>`;
         }
@@ -630,7 +632,8 @@ function renderPlayerDetail(pn,g){
   const gp=D.plines[S.gid]?.[pn]||{};
   const ld=mk?gp[mk]||{}:{};
   const line=stat==='first'?0.5:ld.ol;
-  const allGames=getPlayerGames(pn,S.pmFactor,'season',g);
+  const allPeriod=S.pmPeriod==='season'?'season':'all';
+  const allGames=getPlayerGames(pn,S.pmFactor,allPeriod,g);
 
   let h=`<div class="pd">`;
 
@@ -658,8 +661,9 @@ function renderPlayerDetail(pn,g){
   h+=`</tr></thead><tbody>`;
   for(const gm of allGames){
     h+=`<tr>`;
-    if(isPosVsOpp)h+=`<td>${gm.ds}</td><td>${gm.p||gm.pl||''}</td><td>${gm.t||''}</td>`;
-    else h+=`<td>${gm.ds}</td><td>${gm.o}</td><td>${gm.ha}</td>`;
+    const dtStr=gm.ds+(gm.sn?'/'+gm.sn.slice(-2):'');
+    if(isPosVsOpp)h+=`<td>${dtStr}</td><td>${gm.p||gm.pl||''}</td><td>${gm.t||''}</td>`;
+    else h+=`<td>${dtStr}</td><td>${gm.o}</td><td>${gm.ha}</td>`;
     const stats=['pts','reb','ast','threes','pra'];
     for(const sk of stats){
       const v=gm[sk]||0;
@@ -681,12 +685,14 @@ function renderPlayerDetail(pn,g){
 }
 
 // ─── UTILITIES ───
-function toggle(key){S[key]=!S[key];render();}
+function toggle(key){const sy=window.scrollY;S[key]=!S[key];render();requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,sy)));}
 function setS(key,val){
+  const sy=window.scrollY;
   if(key==='pmExp'&&S.pmExp===val)S.pmExp=null;
   else if(key==='tmExp'&&S.tmExp===val)S.tmExp=null;
   else S[key]=val;
   render();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,sy)));
 }
 
 init();
